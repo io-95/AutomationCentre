@@ -1,11 +1,14 @@
 package io.github.io95.automationcentre.ui
 
+import androidx.activity.BackEventCompat
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.io95.automationcentre.MainActivity
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -46,6 +49,34 @@ class AppNavigationTest {
         pressBack()
         assertTrue(rule.activity.isFinishing)
     }
+
+    @Test
+    fun backGestureKeepsTheScreenInPlaceAndThenRemovesItAtOnce() {
+        rule.onNodeWithContentDescription("Neues Bildpaar hinzufügen").performClick()
+        assertTitle("Neues Bildpaar")
+        val before = rule.onNodeWithContentDescription("Abbrechen").getBoundsInRoot()
+
+        rule.mainClock.autoAdvance = false
+        val dispatcher = rule.activity.onBackPressedDispatcher
+        rule.runOnUiThread { dispatcher.dispatchOnBackStarted(backEvent(0f)) }
+        advanceFrames()
+        rule.runOnUiThread { dispatcher.dispatchOnBackProgressed(backEvent(0.6f)) }
+        advanceFrames()
+        assertEquals(before, rule.onNodeWithContentDescription("Abbrechen").getBoundsInRoot())
+
+        rule.runOnUiThread { dispatcher.onBackPressed() }
+        advanceFrames()
+        rule.onNodeWithText("Neues Bildpaar").assertDoesNotExist()
+        assertTitle("Meine Bildpaare")
+    }
+
+    private fun advanceFrames() = repeat(4) {
+        rule.mainClock.advanceTimeByFrame()
+        rule.waitForIdle()
+    }
+
+    private fun backEvent(progress: Float) =
+        BackEventCompat(touchX = 0f, touchY = 0f, progress = progress, swipeEdge = BackEventCompat.EDGE_LEFT)
 
     private fun pressBack() = rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
 
