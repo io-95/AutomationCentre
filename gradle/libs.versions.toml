@@ -5,8 +5,10 @@ activityCompose = "1.13.1"
 coreKtx = "1.20.0"
 composeBom = "2026.12.00"
 junit = "4.13.2"
+ksp = "2.3.16"
 navigationCompose = "2.10.2"
 robolectric = "4.18.1"
+room = "3.0.3"
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
@@ -16,9 +18,13 @@ androidx-navigation-compose = { group = "androidx.navigation", name = "navigatio
 compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+androidx-room-compiler = { group = "androidx.room3", name = "room3-compiler", version.ref = "room" }
+androidx-room-runtime = { group = "androidx.room3", name = "room3-runtime", version.ref = "room" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 
 [plugins]
+androidx-room = { id = "androidx.room3", version.ref = "room" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
