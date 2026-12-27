@@ -1,5 +1,7 @@
 package io.github.io95.automationcentre.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -20,7 +22,13 @@ fun AppNavigation() {
     fun open(route: String) = navController.navigate(route) { launchSingleTop = true }
     val back: () -> Unit = { navController.navigateUp() }
 
-    NavHost(navController, startDestination = Route.LANDING) {
+    NavHost(
+        navController,
+        startDestination = Route.LANDING,
+        // By default the screen shrinks while the back gesture is held and lingers after it
+        predictivePopEnterTransition = { EnterTransition.None },
+        predictivePopExitTransition = { ExitTransition.None },
+    ) {
         composable(Route.LANDING) {
             LandingScreen(
                 onOpenSettings = { open(Route.SETTINGS) },
