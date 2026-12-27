@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AutomationCentre</string>
+    <string name="landing_title">Meine Bildpaare</string>
+    <string name="detail_title">Detailansicht</string>
+    <string name="create_title">Neues Bildpaar</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="add_pair">Neues Bildpaar hinzufügen</string>
+    <string name="back">Zurück</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="placeholder">Dieser Bildschirm kommt mit Aufgabe %1$d.</string>
+    <string name="placeholder_open_detail">Detailansicht öffnen</string>
     <string name="prototype_set_wallpaper">Als Live-Hintergrund festlegen</string>
     <string name="prototype_switch_in_1_minute">In 1 Minute auf Dunkel umschalten</string>
     <string name="prototype_switch_in_5_minutes">In 5 Minuten auf Dunkel umschalten</string>
