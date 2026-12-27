@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AutomationCentre</string>
+    <string name="prototype_set_wallpaper">Als Live-Hintergrund festlegen</string>
+    <string name="prototype_switch_in_1_minute">In 1 Minute auf Dunkel umschalten</string>
+    <string name="prototype_switch_in_5_minutes">In 5 Minuten auf Dunkel umschalten</string>
+    <string name="prototype_light">Hell, keine Umschaltzeit gesetzt</string>
+    <string name="prototype_switch_at">Hell bis %1$s, danach dunkel</string>
 </resources>
