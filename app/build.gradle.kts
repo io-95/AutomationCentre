@@ -17,6 +17,13 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        // Public debug key, never use it for a release
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+        }
+    }
+
     buildFeatures {
         compose = true
     }
