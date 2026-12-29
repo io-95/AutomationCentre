@@ -81,6 +81,10 @@ class SunTimeCalculatorTest {
         assertEquals(SunEvent(today.sunset, isSunrise = false), next(berlin, "2026-12-21T12:00:00Z"))
         assertEquals(SunEvent(tomorrow.sunrise, isSunrise = true), next(berlin, "2026-12-21T20:00:00Z"))
 
+        // At the very moment of an event the other one follows, so the wallpaper switches exactly then
+        assertEquals(today.sunset, next(berlin, today.sunrise.toString()).time)
+        assertEquals(tomorrow.sunrise, next(berlin, today.sunset.toString()).time)
+
         // The polar night in Tromsø ends in the middle of January
         val afterPolarNight = next(tromso, "2026-12-21T12:00:00Z")
         assertTrue(afterPolarNight.isSunrise)

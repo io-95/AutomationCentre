@@ -45,6 +45,9 @@
     <string name="location_missing_title">Standort fehlt</string>
     <string name="location_missing_text">Ohne Standort kennt die App die Zeiten für Sonnenaufgang und Sonnenuntergang nicht. Deine Bilder wechseln deshalb noch nicht.</string>
     <string name="allow_location">Standort erlauben</string>
+    <string name="wallpaper_not_set_title">Nicht als Hintergrund festgelegt</string>
+    <string name="wallpaper_not_set_text">Android zeigt gerade einen anderen Hintergrund. Tippe in der Vorschau auf „Hintergrund festlegen“ und wähle „Start- und Sperrbildschirm“.</string>
+    <string name="open_wallpaper_preview">Zur Vorschau</string>
     <string name="location">Standort</string>
     <string name="location_missing">Noch nicht festgelegt</string>
     <string name="location_locating">Wird ermittelt …</string>
@@ -58,9 +61,4 @@
     <string name="no_city_found">Keine Stadt gefunden. Eine größere Stadt in deiner Nähe reicht aus.</string>
     <string name="country_near_city">%1$s, bei %2$s</string>
     <string name="apply">Übernehmen</string>
-    <string name="prototype_set_wallpaper">Als Live-Hintergrund festlegen</string>
-    <string name="prototype_switch_in_1_minute">In 1 Minute auf Dunkel umschalten</string>
-    <string name="prototype_switch_in_5_minutes">In 5 Minuten auf Dunkel umschalten</string>
-    <string name="prototype_light">Hell, keine Umschaltzeit gesetzt</string>
-    <string name="prototype_switch_at">Hell bis %1$s, danach dunkel</string>
 </resources>

@@ -77,3 +77,12 @@ class ImageStorage(private val context: Context) {
         throw IOException("No access to $uri", e)
     }
 }
+
+/** Reads a stored image no larger than needed to fill the given size. Null if it is missing or broken. */
+fun decodeImage(path: String, width: Int, height: Int): Bitmap? {
+    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(path, options)
+    options.inJustDecodeBounds = false
+    options.inSampleSize = minOf(options.outWidth / width, options.outHeight / height).coerceAtLeast(1)
+    return BitmapFactory.decodeFile(path, options)
+}

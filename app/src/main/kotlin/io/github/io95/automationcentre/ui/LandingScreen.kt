@@ -85,7 +85,12 @@ fun LandingScreen(
                 contentPadding = ListPadding,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item { SwitchStatus(activeTitle = all.firstOrNull { it.active }?.title) }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SwitchStatus(activeTitle = all.firstOrNull { it.active }?.title)
+                        WallpaperHint()
+                    }
+                }
                 items(all, key = { it.id }) { pair ->
                     PairCard(
                         pair = pair,
