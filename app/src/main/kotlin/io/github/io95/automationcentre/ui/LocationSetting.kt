@@ -28,9 +28,9 @@ import java.time.format.DateTimeFormatter
 
 /** Tapping the row asks for the location, a refusal leads to the city list. */
 @Composable
-fun LocationSetting(viewModel: LocationViewModel = viewModel { LocationViewModel(this[APPLICATION_KEY]!!) }) {
+fun LocationSetting(viewModel: LocationViewModel = locationViewModel()) {
     val location by viewModel.location.collectAsStateWithLifecycle(initialValue = null)
-    val permission = rememberLauncherForActivityResult(RequestPermission(), viewModel::onPermissionResult)
+    val requestLocation = rememberLocationRequest(viewModel)
 
     Column {
         Text(
@@ -40,7 +40,7 @@ fun LocationSetting(viewModel: LocationViewModel = viewModel { LocationViewModel
             style = MaterialTheme.typography.labelLarge,
         )
         ListItem(
-            onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+            onClick = requestLocation,
             enabled = !viewModel.locating,
             supportingContent = {
                 val known = location
@@ -65,7 +65,12 @@ fun LocationSetting(viewModel: LocationViewModel = viewModel { LocationViewModel
             Text(stringResource(R.string.choose_city_yourself))
         }
     }
+}
 
+/** Returns what to call for asking once for the location. Shows the city dialog whenever [viewModel] asks for it. */
+@Composable
+fun rememberLocationRequest(viewModel: LocationViewModel): () -> Unit {
+    val permission = rememberLauncherForActivityResult(RequestPermission(), viewModel::onPermissionResult)
     viewModel.cityDialogText?.let { text ->
         CityDialog(
             text = stringResource(text),
@@ -74,6 +79,10 @@ fun LocationSetting(viewModel: LocationViewModel = viewModel { LocationViewModel
             onChoose = viewModel::onCityChosen,
         )
     }
+    return { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
 }
+
+@Composable
+fun locationViewModel(): LocationViewModel = viewModel { LocationViewModel(this[APPLICATION_KEY]!!) }
 
 private val DateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")

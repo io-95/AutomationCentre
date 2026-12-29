@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 class LocationViewModel(app: Application) : AndroidViewModel(app) {
     private val settings = (app as AutomationCentreApp).settings
     private val provider = LocationProvider(app)
-    private val cities = viewModelScope.async { Cities.load(app) }
+    private val cities by lazy { viewModelScope.async { Cities.load(app) } }
 
     val location = settings.location
 

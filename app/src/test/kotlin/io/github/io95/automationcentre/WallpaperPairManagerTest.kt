@@ -1,5 +1,6 @@
 package io.github.io95.automationcentre
 
+import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -14,7 +15,10 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 class WallpaperPairManagerTest {
     private var database = WallpaperDatabase.open(RuntimeEnvironment.getApplication())
-    private val manager get() = WallpaperPairManager(database.wallpaperRepository())
+    private val manager get() = WallpaperPairManager(
+        database.wallpaperRepository(),
+        ImageStorage(RuntimeEnvironment.getApplication()),
+    )
 
     @After
     fun close() = database.close()
@@ -63,18 +67,25 @@ class WallpaperPairManagerTest {
 
         manager.activate(id = 999)
         assertEquals(listOf(ids.first()), activeIds())
+
+        manager.deactivate(ids.last())
+        assertEquals(listOf(ids.first()), activeIds())
+        manager.deactivate(ids.first())
+        assertEquals(emptyList<Long>(), activeIds())
     }
 
     @Test
     fun deletingTheActivePairLeavesNoneActive() = runBlocking {
-        val active = manager.create("Berge", "", "a", "b")
-        val other = manager.create("Meer", "", "c", "d")
+        val (light, dark, kept) = List(3) { File.createTempFile("image", null) }
+        val active = manager.create("Berge", "", light.path, dark.path)
+        val other = manager.create("Meer", "", kept.path, kept.path)
         manager.activate(active)
 
-        manager.delete(active)
+        manager.delete(manager.pairs.first().first { it.id == active })
 
         assertNull(manager.activePair.first())
         assertEquals(listOf(other), manager.pairs.first().map { it.id })
+        assertEquals(listOf(false, false, true), listOf(light, dark, kept).map { it.exists() })
     }
 
     private suspend fun activeIds() = manager.pairs.first().filter { it.active }.map { it.id }

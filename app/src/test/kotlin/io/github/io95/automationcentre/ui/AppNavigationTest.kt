@@ -3,11 +3,14 @@ package io.github.io95.automationcentre.ui
 import androidx.activity.BackEventCompat
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import io.github.io95.automationcentre.AutomationCentreApp
 import io.github.io95.automationcentre.MainActivity
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,7 +37,10 @@ class AppNavigationTest {
         rule.onNodeWithContentDescription("Abbrechen").performClick()
         assertTitle("Meine Bildpaare")
 
-        rule.onNodeWithText("Detailansicht öffnen").performClick()
+        val app = rule.activity.application as AutomationCentreApp
+        runBlocking { app.pairManager.create("Bergsee", "", "a", "b") }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Bergsee")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Bergsee").performClick()
         assertTitle("Detailansicht")
         rule.onNodeWithContentDescription("Zurück").performClick()
         assertTitle("Meine Bildpaare")

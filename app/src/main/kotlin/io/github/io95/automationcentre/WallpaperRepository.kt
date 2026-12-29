@@ -56,6 +56,9 @@ interface WallpaperRepository {
         WHERE EXISTS (SELECT 1 FROM WallpaperPair WHERE id = :id)""",
     )
     suspend fun activate(id: Long)
+
+    @Query("UPDATE WallpaperPair SET active = 0 WHERE id = :id")
+    suspend fun deactivate(id: Long)
 }
 
 @Database(entities = [WallpaperPair::class], version = 1)
