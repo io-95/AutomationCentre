@@ -23,6 +23,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          # Pull requests can only read caches of their target branch, by default just main writes one
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
       - run: ./gradlew assembleDebug test lint --continue
       - uses: actions/upload-artifact@v7
         with:
