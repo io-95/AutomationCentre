@@ -8,6 +8,8 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,12 +34,12 @@ fun SettingsScreen(onBack: () -> Unit) {
         title = stringResource(R.string.settings_title),
         navigationIcon = { AppIconButton(R.drawable.ic_back, stringResource(R.string.back), onBack) },
     ) { padding ->
-        Column(
-            modifier = Modifier.padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(stringResource(R.string.placeholder, 13))
-            WallpaperPrototype()
+        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+            LocationSetting()
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(R.string.placeholder, 13))
+                WallpaperPrototype()
+            }
         }
     }
 }

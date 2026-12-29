@@ -1,0 +1,48 @@
+package io.github.io95.automationcentre
+
+import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import java.io.File
+import java.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/** Where the sun times are calculated for, [name] is the city or the one closest to the device. */
+data class AppLocation(val name: String, val latitude: Double, val longitude: Double, val updatedAt: Instant)
+
+class SettingsRepository(context: Context) {
+    /** Device-protected, so the wallpaper can read it after a restart before the first unlock. */
+    private val store = PreferenceDataStoreFactory.create {
+        File(context.createDeviceProtectedStorageContext().filesDir, "settings.preferences_pb")
+    }
+
+    /** Null until the user has shared the location or chosen a city. */
+    val location: Flow<AppLocation?> = store.data.map { settings ->
+        AppLocation(
+            name = settings[LOCATION_NAME] ?: return@map null,
+            latitude = settings[LATITUDE] ?: return@map null,
+            longitude = settings[LONGITUDE] ?: return@map null,
+            updatedAt = Instant.ofEpochMilli(settings[LOCATION_UPDATED_AT] ?: return@map null),
+        )
+    }
+
+    suspend fun setLocation(location: AppLocation) {
+        store.edit { settings ->
+            settings[LOCATION_NAME] = location.name
+            settings[LATITUDE] = location.latitude
+            settings[LONGITUDE] = location.longitude
+            settings[LOCATION_UPDATED_AT] = location.updatedAt.toEpochMilli()
+        }
+    }
+
+    private companion object {
+        val LOCATION_NAME = stringPreferencesKey("locationName")
+        val LATITUDE = doublePreferencesKey("latitude")
+        val LONGITUDE = doublePreferencesKey("longitude")
+        val LOCATION_UPDATED_AT = longPreferencesKey("locationUpdatedAt")
+    }
+}

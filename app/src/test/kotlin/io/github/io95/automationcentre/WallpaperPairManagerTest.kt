@@ -5,6 +5,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -27,6 +28,9 @@ class WallpaperPairManagerTest {
 
         val expected = WallpaperPair(id, "Berge", "Alpen", "light.webp", "dark.webp", false, "Ada", "CC0")
         assertEquals(listOf(expected), manager.pairs.first())
+        // Readable for the wallpaper before the first unlock
+        val storage = RuntimeEnvironment.getApplication().createDeviceProtectedStorageContext()
+        assertTrue(storage.getDatabasePath("wallpapers.db").exists())
     }
 
     @Test

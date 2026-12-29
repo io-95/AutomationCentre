@@ -5,9 +5,6 @@ import android.graphics.Color
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
-import androidx.activity.result.ActivityResultRegistry
-import androidx.activity.result.ActivityResultRegistryOwner
-import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -20,7 +17,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.core.app.ActivityOptionsCompat
 import androidx.core.graphics.createBitmap
 import io.github.io95.automationcentre.AutomationCentreApp
 import java.io.File
@@ -52,20 +48,8 @@ class CreatePairScreenTest {
 
     @Before
     fun showScreen() {
-        val registryOwner = object : ActivityResultRegistryOwner {
-            override val activityResultRegistry = object : ActivityResultRegistry() {
-                override fun <I, O> onLaunch(
-                    requestCode: Int,
-                    contract: ActivityResultContract<I, O>,
-                    input: I,
-                    options: ActivityOptionsCompat?,
-                ) {
-                    dispatchResult(requestCode, picked)
-                }
-            }
-        }
         rule.setContent {
-            CompositionLocalProvider(LocalActivityResultRegistryOwner provides registryOwner) {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides FakeActivityResults { picked }) {
                 AppTheme { CreatePairScreen(onClose = { closed = true }) }
             }
         }
