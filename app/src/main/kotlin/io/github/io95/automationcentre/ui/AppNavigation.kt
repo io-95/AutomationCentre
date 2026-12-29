@@ -37,7 +37,7 @@ fun AppNavigation() {
             )
         }
         composable(Route.DETAIL) { DetailScreen(onBack = back) }
-        composable(Route.CREATE) { CreatePairScreen(onCancel = back) }
+        composable(Route.CREATE) { CreatePairScreen(onClose = back) }
         composable(Route.SETTINGS) { SettingsScreen(onBack = back) }
     }
 }

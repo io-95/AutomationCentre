@@ -63,16 +63,8 @@ abstract class WallpaperDatabase : RoomDatabase() {
     abstract fun wallpaperRepository(): WallpaperRepository
 
     companion object {
-        @Volatile
-        private var instance: WallpaperDatabase? = null
-
-        /** Shared by app and wallpaper service, otherwise the service would miss changes. */
-        fun get(context: Context): WallpaperDatabase = instance ?: synchronized(this) {
-            instance ?: open(context).also { instance = it }
-        }
-
         /** Device-protected, so the wallpaper can read it after a restart before the first unlock. */
-        internal fun open(context: Context): WallpaperDatabase = Room.databaseBuilder<WallpaperDatabase>(
+        fun open(context: Context): WallpaperDatabase = Room.databaseBuilder<WallpaperDatabase>(
             context.applicationContext.createDeviceProtectedStorageContext(),
             "wallpapers.db",
         ).setDriver(AndroidSQLiteDriver()).build()
