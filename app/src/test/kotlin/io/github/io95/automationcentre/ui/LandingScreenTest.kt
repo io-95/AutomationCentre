@@ -79,13 +79,14 @@ class LandingScreenTest {
         rule.onNodeWithText("„Bergsee“ und beide Bilder", substring = true).assertExists()
         rule.onNodeWithText("Abbrechen").performClick()
         assertEquals(listOf("Bergsee", "Wüste"), pairs().map { it.title })
-        assertTrue(images.all { it.exists() })
+        assertTrue(images.all { it.length() > 0 })
 
         rule.onNodeWithContentDescription("Bergsee löschen").performClick()
         rule.onNodeWithText("Löschen").performClick()
         rule.waitUntil(5_000) {
             rule.waitForIdle()
-            images.none { it.exists() }
+            // Not exists(), see storedFiles() in CreatePairScreenTest
+            images.none { it.length() > 0 }
         }
 
         assertEquals(listOf("Wüste"), pairs().map { it.title })
@@ -122,7 +123,7 @@ class LandingScreenTest {
 
     /** Returns the images of the first pair. */
     private fun createPairs(): List<File> {
-        val images = List(2) { File.createTempFile("image", null) }
+        val images = List(2) { File.createTempFile("image", null).apply { writeText("image") } }
         runBlocking {
             app.pairManager.create("Bergsee", "Ruhiger See vor den Alpen", images[0].path, images[1].path)
             app.pairManager.create("Wüste", "", "c", "d")
