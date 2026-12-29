@@ -36,6 +36,10 @@ class LocationViewModel(app: Application) : AndroidViewModel(app) {
     @SuppressLint("MissingPermission") // Lint does not see that granted means just that
     fun onPermissionResult(granted: Boolean) {
         if (!granted) return chooseCity()
+        if (!provider.isEnabled) {
+            cityDialogText = R.string.choose_city_location_off
+            return
+        }
         if (locating) return
         locating = true
         viewModelScope.launch {

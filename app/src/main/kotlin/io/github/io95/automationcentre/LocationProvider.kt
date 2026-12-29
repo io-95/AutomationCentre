@@ -20,6 +20,9 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class LocationProvider(private val context: Context) {
     private val manager = context.getSystemService(LocationManager::class.java)
 
+    /** The switch for the whole device, it turns off Wi-Fi, cell and satellite location alike. */
+    val isEnabled get() = LocationManagerCompat.isLocationEnabled(manager)
+
     /**
      * Asks for the approximate location once, for at most about 30 seconds. Wi-Fi and cell towers need a data
      * connection, satellites need a view of the sky, so all are asked and the first answer counts.

@@ -34,6 +34,7 @@
     <string name="choose_city_yourself">Stadt selbst wählen</string>
     <string name="choose_city_title">Stadt wählen</string>
     <string name="choose_city_text">Ohne Standortfreigabe kannst du deine Stadt auch selbst wählen.</string>
+    <string name="choose_city_location_off">Der Standort ist auf deinem Gerät ausgeschaltet. Schalte ihn in den Android-Einstellungen ein und versuche es erneut, oder wähle deine Stadt selbst.</string>
     <string name="choose_city_not_located">Dein Standort konnte nicht ermittelt werden. Du kannst deine Stadt auch selbst wählen.</string>
     <string name="search_city">Stadt suchen</string>
     <string name="no_city_found">Keine Stadt gefunden. Eine größere Stadt in deiner Nähe reicht aus.</string>

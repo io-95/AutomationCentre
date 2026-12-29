@@ -123,13 +123,11 @@ class LocationSettingTest {
 
     @Test
     fun switchedOffLocationLeadsToCityChoice() {
-        for (provider in listOf("fused", LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)) {
-            manager.setProviderEnabled(provider, false)
-        }
+        manager.setLocationEnabled(false)
         granted = true
 
         rule.onNodeWithText("Noch nicht festgelegt").performClick()
-        waitFor("Dein Standort konnte nicht ermittelt werden")
+        waitFor("Der Standort ist auf deinem Gerät ausgeschaltet")
         rule.onNodeWithText("Abbrechen").performClick()
 
         rule.onNodeWithText("Noch nicht festgelegt").assertExists()
