@@ -2,7 +2,7 @@ package io.github.io95.automationcentre
 
 import kotlinx.coroutines.flow.Flow
 
-class WallpaperPairManager(private val repository: WallpaperRepository) {
+class WallpaperPairManager(private val repository: WallpaperRepository, private val images: ImageStorage) {
     val pairs: Flow<List<WallpaperPair>> = repository.pairs()
     val activePair: Flow<WallpaperPair?> = repository.activePair()
 
@@ -33,7 +33,14 @@ class WallpaperPairManager(private val repository: WallpaperRepository) {
         darkImagePath: String,
     ) = repository.update(id, title, description, lightImagePath, darkImagePath)
 
-    suspend fun delete(id: Long) = repository.delete(id)
+    /** Also deletes both images. */
+    suspend fun delete(pair: WallpaperPair) {
+        repository.delete(pair.id)
+        images.delete(pair.lightImagePath, pair.darkImagePath)
+    }
 
+    /** Deactivates all other pairs. */
     suspend fun activate(id: Long) = repository.activate(id)
+
+    suspend fun deactivate(id: Long) = repository.deactivate(id)
 }

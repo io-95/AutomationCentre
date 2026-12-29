@@ -11,6 +11,8 @@ import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.math.tan
 
+data class SunEvent(val time: Instant, val isSunrise: Boolean)
+
 data class SunTimes(val sunrise: Instant, val sunset: Instant)
 
 /**
@@ -47,6 +49,16 @@ object SunTimeCalculator {
         }
 
         return SunTimes(sunrise = event(-1) ?: return null, sunset = event(1) ?: return null)
+    }
+
+    /** The next sunrise or sunset, after a polar day or night possibly only in weeks. Null at the poles themselves. */
+    fun nextEvent(after: Instant, zone: ZoneId, latitude: Double, longitude: Double): SunEvent? {
+        val today = after.atZone(zone).toLocalDate()
+        // Starts yesterday, because in the far north yesterday's sunset can be after midnight
+        return (-1L..366L).asSequence()
+            .mapNotNull { sunTimes(today.plusDays(it), zone, latitude, longitude) }
+            .flatMap { listOf(SunEvent(it.sunrise, isSunrise = true), SunEvent(it.sunset, isSunrise = false)) }
+            .firstOrNull { it.time > after }
     }
 
     private fun halfDayDegrees(latitude: Double, declination: Double): Double? {

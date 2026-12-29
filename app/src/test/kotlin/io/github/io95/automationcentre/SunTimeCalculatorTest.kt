@@ -70,6 +70,25 @@ class SunTimeCalculatorTest {
         }
     }
 
+    @Test
+    fun nextEventIsTheFollowingSunriseOrSunset() {
+        fun next(place: Place, after: String) =
+            SunTimeCalculator.nextEvent(Instant.parse(after), place.zone, place.latitude, place.longitude)!!
+
+        val today = berlin.sunTimes(LocalDate.parse("2026-12-21"))!!
+        val tomorrow = berlin.sunTimes(LocalDate.parse("2026-12-22"))!!
+        assertEquals(SunEvent(today.sunrise, isSunrise = true), next(berlin, "2026-12-21T00:00:00Z"))
+        assertEquals(SunEvent(today.sunset, isSunrise = false), next(berlin, "2026-12-21T12:00:00Z"))
+        assertEquals(SunEvent(tomorrow.sunrise, isSunrise = true), next(berlin, "2026-12-21T20:00:00Z"))
+
+        // The polar night in Tromsø ends in the middle of January
+        val afterPolarNight = next(tromso, "2026-12-21T12:00:00Z")
+        assertTrue(afterPolarNight.isSunrise)
+        assertEquals("2027-01", afterPolarNight.time.toString().take(7))
+
+        assertNull(SunTimeCalculator.nextEvent(Instant.parse("2026-12-21T12:00:00Z"), berlin.zone, 90.0, 0.0))
+    }
+
     private fun assertSunTimes(place: Place, date: String, sunrise: String, sunset: String) {
         val times = place.sunTimes(LocalDate.parse(date))!!
         assertClose(sunrise, times.sunrise)

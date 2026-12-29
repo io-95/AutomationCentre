@@ -152,6 +152,8 @@ class CreatePairScreenTest {
     private fun existsDescription(text: String) =
         rule.onAllNodes(hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty()
 
+    // Robolectric creates an empty file when the preview decodes an image that was just deleted, Android does not
     private fun storedFiles(): Set<File> =
-        File(app.createDeviceProtectedStorageContext().filesDir, "images").listFiles().orEmpty().toSet()
+        File(app.createDeviceProtectedStorageContext().filesDir, "images").listFiles().orEmpty()
+            .filter { it.length() > 0 }.toSet()
 }
