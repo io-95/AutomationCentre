@@ -2,6 +2,7 @@ package io.github.io95.automationcentre.ui
 
 import android.location.Location
 import android.location.LocationManager
+import android.os.Looper
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import io.github.io95.automationcentre.AutomationCentreApp
 import java.io.File
+import java.time.Duration
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -72,14 +74,7 @@ class LocationSettingTest {
 
         rule.onNodeWithText("Noch nicht festgelegt").performClick()
         waitFor("Wird ermittelt")
-        manager.simulateLocation(
-            Location(LocationManager.NETWORK_PROVIDER).apply {
-                latitude = 52.4
-                longitude = 13.1
-                time = System.currentTimeMillis()
-                elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
-            },
-        )
+        manager.simulateLocation(potsdam(LocationManager.NETWORK_PROVIDER))
 
         waitFor("Potsdam · zuletzt aktualisiert")
         assertEquals(52.4, savedLocation()!!.latitude, 0.0)
@@ -87,8 +82,50 @@ class LocationSettingTest {
     }
 
     @Test
+    fun satellitesAreEnoughWithoutWifiAndMobileData() {
+        manager.setProviderEnabled(LocationManager.NETWORK_PROVIDER, true)
+        manager.setProviderEnabled(LocationManager.GPS_PROVIDER, true)
+        granted = true
+
+        rule.onNodeWithText("Noch nicht festgelegt").performClick()
+        waitFor("Wird ermittelt")
+        manager.simulateLocation(potsdam(LocationManager.GPS_PROVIDER))
+
+        waitFor("Potsdam · zuletzt aktualisiert")
+        assertEquals(emptyList<Any>(), manager.getLocationRequests(LocationManager.NETWORK_PROVIDER))
+    }
+
+    @Test
+    fun recentLocationIsUsedIfNothingAnswers() {
+        noAnswerWithLastLocationFrom(Duration.ofHours(2))
+        waitFor("Potsdam · zuletzt aktualisiert")
+    }
+
+    @Test
+    fun oldLocationIsNotUsed() {
+        noAnswerWithLastLocationFrom(Duration.ofDays(2))
+        waitFor("Dein Standort konnte nicht ermittelt werden")
+        assertNull(savedLocation())
+    }
+
+    private fun noAnswerWithLastLocationFrom(age: Duration) {
+        manager.setProviderEnabled(LocationManager.NETWORK_PROVIDER, true)
+        val last = potsdam(LocationManager.NETWORK_PROVIDER).apply { time -= age.toMillis() }
+        // As old as [age] for the clock since boot too, otherwise it would count as current
+        last.elapsedRealtimeNanos -= age.toNanos()
+        manager.simulateLocation(last)
+        granted = true
+
+        rule.onNodeWithText("Noch nicht festgelegt").performClick()
+        waitFor("Wird ermittelt")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
+    }
+
+    @Test
     fun switchedOffLocationLeadsToCityChoice() {
-        for (provider in listOf("fused", LocationManager.NETWORK_PROVIDER)) manager.setProviderEnabled(provider, false)
+        for (provider in listOf("fused", LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)) {
+            manager.setProviderEnabled(provider, false)
+        }
         granted = true
 
         rule.onNodeWithText("Noch nicht festgelegt").performClick()
@@ -97,6 +134,13 @@ class LocationSettingTest {
 
         rule.onNodeWithText("Noch nicht festgelegt").assertExists()
         assertNull(savedLocation())
+    }
+
+    private fun potsdam(provider: String) = Location(provider).apply {
+        latitude = 52.4
+        longitude = 13.1
+        time = System.currentTimeMillis()
+        elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
     }
 
     private fun waitFor(text: String) = rule.waitUntil(10_000) {
