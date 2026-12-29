@@ -1,0 +1,100 @@
+package io.github.io95.automationcentre.ui
+
+import android.app.Application
+import android.net.Uri
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
+import io.github.io95.automationcentre.AutomationCentreApp
+import io.github.io95.automationcentre.ImageStorage
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Inputs are saved, because Android may stop the app while the photo picker is open. */
+@OptIn(SavedStateHandleSaveableApi::class)
+class CreatePairViewModel(app: Application, savedState: SavedStateHandle) : AndroidViewModel(app) {
+    private val images = ImageStorage(app)
+    private val pairManager = (app as AutomationCentreApp).pairManager
+
+    val title = savedState.saveable("title", saver = TextFieldState.Saver) { TextFieldState() }
+    val description = savedState.saveable("description", saver = TextFieldState.Saver) { TextFieldState() }
+    val light = ImageSlot(savedState, "light")
+    val dark = ImageSlot(savedState, "dark")
+
+    private var saving by mutableStateOf(false)
+    var saved by mutableStateOf(false)
+        private set
+
+    val canSave get() = !saving && light.isReady && dark.isReady && title.text.isNotBlank()
+
+    fun save() {
+        if (!canSave) return
+        saving = true
+        viewModelScope.launch(NonCancellable) {
+            pairManager.create(
+                title = title.text.trim().toString(),
+                description = description.text.trim().toString(),
+                lightImagePath = light.path!!,
+                darkImagePath = dark.path!!,
+            )
+            saved = true
+        }
+    }
+
+    /** Copies that belong to no pair are deleted when the screen closes. */
+    override fun onCleared() {
+        if (!saving) deleteCopies(light.path, dark.path)
+    }
+
+    // Own scope, because viewModelScope is already cancelled when the screen closes
+    private fun deleteCopies(vararg paths: String?) {
+        CoroutineScope(Dispatchers.IO).launch { images.delete(*paths.filterNotNull().toTypedArray()) }
+    }
+
+    inner class ImageSlot(savedState: SavedStateHandle, key: String) {
+        var path by savedState.saveable(key) { mutableStateOf<String?>(null) }
+            private set
+        var copying by mutableStateOf(false)
+            private set
+        var unusable by mutableStateOf(false)
+            private set
+
+        val isReady get() = path != null && !copying
+
+        fun choose(uri: Uri) {
+            if (copying || saving) return
+            copying = true
+            viewModelScope.launch {
+                try {
+                    // Runs to the end even if the screen closes, so that the copy can be deleted
+                    val copy = withContext(NonCancellable) { images.copy(uri) }
+                    if (isActive) {
+                        deleteCopies(path)
+                        path = copy
+                    } else {
+                        deleteCopies(copy)
+                    }
+                } catch (_: IOException) {
+                    unusable = true
+                } finally {
+                    copying = false
+                }
+            }
+        }
+
+        fun dismissUnusable() {
+            unusable = false
+        }
+    }
+}
