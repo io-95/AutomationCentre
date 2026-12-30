@@ -56,7 +56,7 @@ private val ListPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp,
 @Composable
 fun LandingScreen(
     onOpenSettings: () -> Unit,
-    onOpenDetail: () -> Unit,
+    onOpenDetail: (Long) -> Unit,
     onCreatePair: () -> Unit,
     viewModel: LandingViewModel = viewModel { LandingViewModel(this[APPLICATION_KEY]!!) },
 ) {
@@ -94,7 +94,7 @@ fun LandingScreen(
                 items(all, key = { it.id }) { pair ->
                     PairCard(
                         pair = pair,
-                        onOpen = onOpenDetail,
+                        onOpen = { onOpenDetail(pair.id) },
                         onActiveChange = { viewModel.setActive(pair, it) },
                         onDelete = { deletingId = pair.id },
                     )
@@ -199,8 +199,9 @@ private fun EmptyState(onCreatePair: () -> Unit, modifier: Modifier = Modifier) 
     }
 }
 
+/** Deleting cannot be undone, so every way to it asks first. */
 @Composable
-private fun DeleteDialog(title: String, onDismiss: () -> Unit, onDelete: () -> Unit) {
+fun DeleteDialog(title: String, onDismiss: () -> Unit, onDelete: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },

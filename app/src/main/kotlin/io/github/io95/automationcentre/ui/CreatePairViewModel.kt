@@ -3,6 +3,7 @@ package io.github.io95.automationcentre.ui
 import android.app.Application
 import android.net.Uri
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,13 +18,17 @@ import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Inputs are saved, because Android may stop the app while the photo picker is open. */
+/**
+ * Creates a pair, or edits the one whose id was passed as [PAIR_ID].
+ * Inputs are saved, because Android may stop the app while the photo picker is open.
+ */
 @OptIn(SavedStateHandleSaveableApi::class)
-class CreatePairViewModel(app: Application, savedState: SavedStateHandle) : AndroidViewModel(app) {
+class CreatePairViewModel(app: Application, private val savedState: SavedStateHandle) : AndroidViewModel(app) {
     private val images = ImageStorage(app)
     private val pairManager = (app as AutomationCentreApp).pairManager
 
@@ -32,22 +37,45 @@ class CreatePairViewModel(app: Application, savedState: SavedStateHandle) : Andr
     val light = ImageSlot(savedState, "light")
     val dark = ImageSlot(savedState, "dark")
 
+    private val id: Long? = savedState[PAIR_ID]
+    val isNew = id == null
+
+    /** The images the edited pair already has, they stay until the changes are saved. */
+    private val originals get() = savedState.get<Array<String>>(ORIGINALS).orEmpty()
+
+    /** False until the values of the edited pair are there. */
+    var ready by mutableStateOf(isNew || ORIGINALS in savedState)
+        private set
+
     private var saving by mutableStateOf(false)
     var saved by mutableStateOf(false)
         private set
 
     val canSave get() = !saving && light.isReady && dark.isReady && title.text.isNotBlank()
 
+    init {
+        if (!ready) viewModelScope.launch {
+            val pair = pairManager.pair(id!!).first() ?: return@launch
+            title.setTextAndPlaceCursorAtEnd(pair.title)
+            description.setTextAndPlaceCursorAtEnd(pair.description)
+            light.path = pair.lightImagePath
+            dark.path = pair.darkImagePath
+            savedState[ORIGINALS] = arrayOf(pair.lightImagePath, pair.darkImagePath)
+            ready = true
+        }
+    }
+
     fun save() {
         if (!canSave) return
         saving = true
         viewModelScope.launch(NonCancellable) {
-            pairManager.create(
-                title = title.text.trim().toString(),
-                description = description.text.trim().toString(),
-                lightImagePath = light.path!!,
-                darkImagePath = dark.path!!,
-            )
+            val title = title.text.trim().toString()
+            val description = description.text.trim().toString()
+            if (id == null) {
+                pairManager.create(title, description, light.path!!, dark.path!!)
+            } else {
+                pairManager.update(id, title, description, light.path!!, dark.path!!)
+            }
             saved = true
         }
     }
@@ -59,12 +87,13 @@ class CreatePairViewModel(app: Application, savedState: SavedStateHandle) : Andr
 
     // Own scope, because viewModelScope is already cancelled when the screen closes
     private fun deleteCopies(vararg paths: String?) {
-        CoroutineScope(Dispatchers.IO).launch { images.delete(*paths.filterNotNull().toTypedArray()) }
+        val copies = paths.filterNotNull() - originals.toSet()
+        CoroutineScope(Dispatchers.IO).launch { images.delete(*copies.toTypedArray()) }
     }
 
     inner class ImageSlot(savedState: SavedStateHandle, key: String) {
         var path by savedState.saveable(key) { mutableStateOf<String?>(null) }
-            private set
+            internal set
         var copying by mutableStateOf(false)
             private set
         var unusable by mutableStateOf(false)
@@ -96,5 +125,9 @@ class CreatePairViewModel(app: Application, savedState: SavedStateHandle) : Andr
         fun dismissUnusable() {
             unusable = false
         }
+    }
+
+    private companion object {
+        const val ORIGINALS = "originals"
     }
 }

@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">AutomationCentre</string>
     <string name="landing_title">Meine Bildpaare</string>
-    <string name="detail_title">Detailansicht</string>
     <string name="create_title">Neues Bildpaar</string>
+    <string name="edit_title">Bildpaar bearbeiten</string>
     <string name="light_image">Helles Bild</string>
     <string name="dark_image">Dunkles Bild</string>
     <string name="no_image">Noch kein Bild gewählt</string>
@@ -36,6 +36,19 @@
     <string name="light_image_of">%1$s, helles Bild</string>
     <string name="dark_image_of">%1$s, dunkles Bild</string>
     <string name="delete_pair">%1$s löschen</string>
+    <string name="light">Hell</string>
+    <string name="dark">Dunkel</string>
+    <string name="lock_screen">Sperrbildschirm</string>
+    <string name="home_screen">Startbildschirm</string>
+    <string name="widget">Widget</string>
+    <string name="preview_of">Vorschau %1$s, %2$s</string>
+    <string name="description">Beschreibung</string>
+    <string name="light_from">Hell ab Sonnenaufgang %1$s</string>
+    <string name="dark_from">Dunkel ab Sonnenuntergang %1$s</string>
+    <string name="light_all_day">Heute durchgehend hell, die Sonne geht nicht unter</string>
+    <string name="dark_all_day">Heute durchgehend dunkel, die Sonne geht nicht auf</string>
+    <string name="light_without_location">Ohne Standort bleibt das helle Bild</string>
+    <string name="edit">Bearbeiten</string>
     <string name="delete_title">Paar löschen?</string>
     <string name="delete_text">„%1$s“ und beide Bilder werden aus der App entfernt. Das lässt sich nicht rückgängig machen.</string>
     <string name="delete">Löschen</string>
