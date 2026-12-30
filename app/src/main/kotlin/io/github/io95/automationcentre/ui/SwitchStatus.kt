@@ -1,9 +1,11 @@
 package io.github.io95.automationcentre.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -102,35 +104,49 @@ private fun nextSwitchText(event: SunEvent?, now: ZonedDateTime): String {
 
 @Composable
 private fun LocationMissing(locating: Boolean, onChooseCity: () -> Unit, onAllow: () -> Unit) {
+    HintCard(
+        icon = R.drawable.ic_location,
+        title = stringResource(R.string.location_missing_title),
+        text = stringResource(R.string.location_missing_text),
+    ) {
+        TextButton(onChooseCity) { Text(stringResource(R.string.choose_city_title)) }
+        Button(onAllow, enabled = !locating) {
+            Text(stringResource(if (locating) R.string.location_locating else R.string.allow_location))
+        }
+    }
+}
+
+/** Something only the user can fix, with the [buttons] to do so. */
+@Composable
+fun HintCard(@DrawableRes icon: Int, title: String, text: String, buttons: @Composable RowScope.() -> Unit) {
     StatusCard(border = MaterialTheme.colorScheme.primary) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(
-                    painterResource(R.drawable.ic_location),
+                    painterResource(icon),
                     contentDescription = null,
                     modifier = Modifier.size(22.dp),
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        stringResource(R.string.location_missing_title),
+                        title,
                         modifier = Modifier.semantics { heading() },
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
                     )
                     Text(
-                        stringResource(R.string.location_missing_text),
+                        text,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             }
-            Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onChooseCity) { Text(stringResource(R.string.choose_city_title)) }
-                Button(onAllow, enabled = !locating) {
-                    Text(stringResource(if (locating) R.string.location_locating else R.string.allow_location))
-                }
-            }
+            Row(
+                Modifier.align(Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                content = buttons,
+            )
         }
     }
 }

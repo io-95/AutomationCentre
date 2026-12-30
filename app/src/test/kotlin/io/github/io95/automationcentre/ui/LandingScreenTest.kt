@@ -1,5 +1,7 @@
 package io.github.io95.automationcentre.ui
 
+import android.app.WallpaperManager
+import android.content.ComponentName
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.runtime.CompositionLocalProvider
@@ -14,8 +16,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.core.content.IntentCompat
+import androidx.lifecycle.Lifecycle
 import io.github.io95.automationcentre.AppLocation
 import io.github.io95.automationcentre.AutomationCentreApp
+import io.github.io95.automationcentre.DayNightWallpaperService
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.flow.first
@@ -27,6 +32,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -49,6 +55,7 @@ class LandingScreenTest {
     @Test
     fun withoutPairsItOffersToCreateTheFirst() {
         waitFor("Noch keine Bildpaare")
+        waitFor("Standort fehlt") // Appears last and moves the button
         rule.onNodeWithText("Erstes Paar anlegen").performClick()
         assertTrue(creating)
     }
@@ -121,6 +128,31 @@ class LandingScreenTest {
         waitFor("Berlin · Paar „Bergsee“ ist aktiv")
     }
 
+    @Test
+    fun hintLeadsToThePreviewUntilTheAppIsTheWallpaper() {
+        createPairs()
+        rule.onNodeWithText("Nicht als Hintergrund festgelegt").assertExists()
+
+        rule.onNodeWithText("Zur Vorschau").performClick()
+        val preview = shadowOf(app).nextStartedActivity
+        assertEquals(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER, preview.action)
+        val component = ComponentName(app, DayNightWallpaperService::class.java)
+        assertEquals(
+            component,
+            IntentCompat.getParcelableExtra(
+                preview,
+                WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                ComponentName::class.java,
+            ),
+        )
+
+        rule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        setLiveWallpaper(component)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+        rule.onNodeWithText("Nicht als Hintergrund festgelegt").assertDoesNotExist()
+    }
+
     /** Returns the images of the first pair. */
     private fun createPairs(): List<File> {
         val images = List(2) { File.createTempFile("image", null).apply { writeText("image") } }
@@ -130,6 +162,13 @@ class LandingScreenTest {
         }
         waitFor("Wüste")
         return images
+    }
+
+    /** Only the system may call this on a device, so it is not in the public SDK. */
+    private fun setLiveWallpaper(component: ComponentName) {
+        shadowOf(app).grantPermissions("android.permission.SET_WALLPAPER_COMPONENT")
+        WallpaperManager::class.java.getMethod("setWallpaperComponent", ComponentName::class.java)
+            .invoke(WallpaperManager.getInstance(app), component)
     }
 
     private fun switch(title: String) = rule.onNode(isToggleable() and hasContentDescription(title))
