@@ -41,7 +41,7 @@ class AppNavigationTest {
         runBlocking { app.pairManager.create("Bergsee", "", "a", "b") }
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Bergsee")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Bergsee").performClick()
-        assertTitle("Detailansicht")
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Bearbeiten")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Zurück").performClick()
         assertTitle("Meine Bildpaare")
     }

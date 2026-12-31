@@ -1,13 +1,11 @@
 package io.github.io95.automationcentre
 
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Looper
 import android.view.SurfaceHolder
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.get
-import java.io.File
 import java.lang.reflect.Proxy
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -84,14 +82,7 @@ class DayNightWallpaperTest {
     }
 
     private fun createPair(light: Int, dark: Int): Long =
-        runBlocking { app.pairManager.create("Paar", "", image(light), image(dark)) }
-
-    private fun image(color: Int): String {
-        val file = File.createTempFile("image", ".jpg")
-        val bitmap = createBitmap(300, 400).apply { eraseColor(color) }
-        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
-        return file.path
-    }
+        runBlocking { app.pairManager.create("Paar", "", testImage(light).path, testImage(dark).path) }
 
     /** A place on the equator where it is noon right now, or that many hours later. */
     private fun setSun(hoursFromNoon: Int) = runBlocking {

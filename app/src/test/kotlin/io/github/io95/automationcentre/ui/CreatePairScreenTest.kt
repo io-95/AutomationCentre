@@ -1,6 +1,5 @@
 package io.github.io95.automationcentre.ui
 
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import androidx.activity.ComponentActivity
@@ -17,8 +16,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.core.graphics.createBitmap
 import io.github.io95.automationcentre.AutomationCentreApp
+import io.github.io95.automationcentre.testImage
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -133,12 +132,7 @@ class CreatePairScreenTest {
         rule.waitUntil(5_000) { existsDescription("$label ändern") }
     }
 
-    private fun image(): Uri {
-        val file = File.createTempFile("photo", ".jpg", app.cacheDir)
-        val bitmap = createBitmap(300, 400).apply { eraseColor(Color.BLUE) }
-        file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
-        return Uri.fromFile(file)
-    }
+    private fun image() = Uri.fromFile(testImage(Color.BLUE))
 
     private fun closeScreen() = rule.runOnUiThread { rule.activity.viewModelStore.clear() }
 

@@ -68,9 +68,10 @@ fun CreatePairScreen(onClose: () -> Unit, viewModel: CreatePairViewModel = viewM
     LaunchedEffect(viewModel.saved) { if (viewModel.saved) onClose() }
 
     AppScaffold(
-        title = stringResource(R.string.create_title),
+        title = stringResource(if (viewModel.isNew) R.string.create_title else R.string.edit_title),
         navigationIcon = { AppIconButton(R.drawable.ic_close, stringResource(R.string.cancel), onClose) },
     ) { padding ->
+        if (!viewModel.ready) return@AppScaffold
         Column(
             modifier = Modifier
                 .padding(padding)

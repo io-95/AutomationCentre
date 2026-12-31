@@ -170,5 +170,5 @@ private val everyMinute = flow {
     }
 }
 
-private val TimeFormat = DateTimeFormatter.ofPattern("HH:mm")
+val TimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private val DateTimeFormat = DateTimeFormatter.ofPattern("dd.MM., HH:mm")

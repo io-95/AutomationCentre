@@ -55,6 +55,16 @@ class WallpaperPairManagerTest {
     }
 
     @Test
+    fun updateDeletesOnlyReplacedImages() = runBlocking {
+        val (light, dark, newLight) = List(3) { File.createTempFile("image", null) }
+        val id = manager.create("Berge", "", light.path, dark.path)
+
+        manager.update(id, "Berge", "", newLight.path, dark.path)
+
+        assertEquals(listOf(false, true, true), listOf(light, dark, newLight).map { it.exists() })
+    }
+
+    @Test
     fun neverMoreThanOnePairIsActive() = runBlocking {
         val ids = List(3) { manager.create("Paar $it", "", "a", "b") }
         assertEquals(emptyList<Long>(), activeIds())
