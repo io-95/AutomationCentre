@@ -5,11 +5,13 @@ import android.content.ComponentName
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -147,7 +149,7 @@ class LandingScreenTest {
         )
 
         rule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
-        setLiveWallpaper(component)
+        setLiveWallpaper(app)
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         rule.waitForIdle()
         rule.onNodeWithText("Nicht als Hintergrund festgelegt").assertDoesNotExist()
@@ -161,22 +163,19 @@ class LandingScreenTest {
             app.pairManager.create("Wüste", "", "c", "d")
         }
         waitFor("Wüste")
+        // Both hints appear above the pairs and move them
+        waitFor("Standort fehlt")
+        waitFor("Nicht als Hintergrund festgelegt")
         return images
-    }
-
-    /** Only the system may call this on a device, so it is not in the public SDK. */
-    private fun setLiveWallpaper(component: ComponentName) {
-        shadowOf(app).grantPermissions("android.permission.SET_WALLPAPER_COMPONENT")
-        WallpaperManager::class.java.getMethod("setWallpaperComponent", ComponentName::class.java)
-            .invoke(WallpaperManager.getInstance(app), component)
     }
 
     private fun switch(title: String) = rule.onNode(isToggleable() and hasContentDescription(title))
 
     private fun waitUntilActive(title: String?) = rule.waitUntil(5_000) {
         rule.waitForIdle()
-        pairs().firstOrNull { it.active }?.title == title &&
-            rule.onAllNodes(hasText("Aktiv")).fetchSemanticsNodes().size == (if (title == null) 0 else 1)
+        val on = rule.onAllNodes(isToggleable() and isOn()).fetchSemanticsNodes()
+            .map { it.config[SemanticsProperties.ContentDescription].single() }
+        on == listOfNotNull(title) && pairs().filter { it.active }.map { it.title } == on
     }
 
     private fun waitFor(text: String) = rule.waitUntil(10_000) {

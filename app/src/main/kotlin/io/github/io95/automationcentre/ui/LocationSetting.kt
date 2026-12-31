@@ -5,19 +5,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,34 +26,23 @@ fun LocationSetting(viewModel: LocationViewModel = locationViewModel()) {
     val requestLocation = rememberLocationRequest(viewModel)
 
     Column {
-        Text(
-            stringResource(R.string.location),
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelLarge,
-        )
-        ListItem(
-            onClick = requestLocation,
-            enabled = !viewModel.locating,
-            supportingContent = {
-                val known = location
-                Text(
-                    when {
-                        viewModel.locating -> stringResource(R.string.location_locating)
-                        known == null -> stringResource(R.string.location_missing)
-                        else -> stringResource(
-                            R.string.location_updated,
-                            known.name,
-                            DateFormat.format(known.updatedAt.atZone(ZoneId.systemDefault())),
-                        )
-                    },
+        SettingsHeading(stringResource(R.string.location))
+        val known = location
+        SettingsRow(
+            icon = R.drawable.ic_location,
+            title = stringResource(R.string.location),
+            text = when {
+                viewModel.locating -> stringResource(R.string.location_locating)
+                known == null -> stringResource(R.string.location_missing)
+                else -> stringResource(
+                    R.string.location_updated,
+                    known.name,
+                    DateFormat.format(known.updatedAt.atZone(ZoneId.systemDefault())),
                 )
             },
-            leadingContent = { Icon(painterResource(R.drawable.ic_location), contentDescription = null) },
-            trailingContent = { Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(20.dp)) },
-        ) {
-            Text(stringResource(R.string.location))
-        }
+            enabled = !viewModel.locating,
+            onClick = requestLocation,
+        )
         TextButton(onClick = viewModel::chooseCity, modifier = Modifier.padding(start = 44.dp)) {
             Text(stringResource(R.string.choose_city_yourself))
         }
