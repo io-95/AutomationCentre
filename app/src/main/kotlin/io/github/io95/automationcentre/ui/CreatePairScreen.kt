@@ -126,7 +126,7 @@ private fun UseAsWallpaperDialog(onLater: () -> Unit, onPreview: () -> Unit) {
         title = { Text(stringResource(R.string.use_as_wallpaper_title)) },
         text = { Text(stringResource(R.string.use_as_wallpaper_text)) },
         confirmButton = { TextButton(onPreview) { Text(stringResource(R.string.open_wallpaper_preview)) } },
-        dismissButton = { TextButton(onLater) { Text(stringResource(R.string.use_as_wallpaper_later)) } },
+        dismissButton = { TextButton(onLater) { Text(stringResource(R.string.later)) } },
     )
 }
 

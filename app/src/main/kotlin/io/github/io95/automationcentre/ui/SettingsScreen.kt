@@ -85,9 +85,13 @@ fun SettingsScreen(
 private fun ZoneChangeSetting(viewModel: SettingsViewModel) {
     val ask by viewModel.askOnZoneChange.collectAsStateWithLifecycle(initialValue = null)
     val checked = ask ?: return
+    val requestNotifications = rememberNotificationRequest()
     SwitchColorsAtOnce {
         ListItem(
-            modifier = Modifier.toggleable(checked, role = Role.Switch, onValueChange = viewModel::setAskOnZoneChange),
+            modifier = Modifier.toggleable(checked, role = Role.Switch, onValueChange = {
+                viewModel.setAskOnZoneChange(it)
+                if (it) requestNotifications()
+            }),
             supportingContent = { Text(stringResource(R.string.ask_on_zone_change_text)) },
             leadingContent = { Icon(painterResource(R.drawable.ic_globe), contentDescription = null) },
             trailingContent = { Switch(checked, onCheckedChange = null) },

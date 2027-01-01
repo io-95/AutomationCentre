@@ -6,7 +6,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.core.app.ActivityOptionsCompat
 
 /** Answers every system dialog, such as photo picker or permission, at once with [result]. */
-class FakeActivityResults(private val result: () -> Any?) : ActivityResultRegistryOwner {
+class FakeActivityResults(private val onRequest: (Any?) -> Unit = {}, private val result: () -> Any?) : ActivityResultRegistryOwner {
     override val activityResultRegistry = object : ActivityResultRegistry() {
         override fun <I, O> onLaunch(
             requestCode: Int,
@@ -14,6 +14,7 @@ class FakeActivityResults(private val result: () -> Any?) : ActivityResultRegist
             input: I,
             options: ActivityOptionsCompat?,
         ) {
+            onRequest(input)
             dispatchResult(requestCode, result())
         }
     }

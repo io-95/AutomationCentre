@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- To ask for a new location after a change of the time zone -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- To remove the live wallpaper after the last pair was deleted -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
@@ -37,6 +39,14 @@
                 android:name="android.service.wallpaper"
                 android:resource="@xml/day_night_wallpaper" />
         </service>
+
+        <receiver
+            android:name=".SystemEventReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

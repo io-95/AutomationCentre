@@ -75,4 +75,5 @@ fun AppNavigation(settings: SettingsRepository) {
         composable(Route.SETTINGS) { SettingsScreen(onBack = back, onOpenAbout = { open(Route.ABOUT) }) }
         composable(Route.ABOUT) { AboutScreen(onBack = back) }
     }
+    ZoneChangeQuestion(settings)
 }

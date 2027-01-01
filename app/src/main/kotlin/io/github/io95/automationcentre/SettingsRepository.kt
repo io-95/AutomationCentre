@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.io.File
 import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -40,7 +41,19 @@ class SettingsRepository(context: Context) {
             settings[LATITUDE] = location.latitude
             settings[LONGITUDE] = location.longitude
             settings[LOCATION_UPDATED_AT] = location.updatedAt.toEpochMilli()
+            settings[LOCATION_ZONE] = ZoneId.systemDefault().id
         }
+    }
+
+    /** True if the device has left the time zone that the location was set in, and the user wants to be asked. */
+    fun asksForLocation(zone: ZoneId): Flow<Boolean> = store.data.map { settings ->
+        val known = settings[LOCATION_ZONE]
+        (settings[ASK_ON_ZONE_CHANGE] ?: true) && known != null && known != zone.id
+    }
+
+    /** The user wants to keep the location in [zone], so the next question comes after the next change. */
+    suspend fun keepLocationIn(zone: ZoneId) {
+        store.edit { it[LOCATION_ZONE] = zone.id }
     }
 
     val appDesign: Flow<AppDesign> = store.data.map { settings ->
@@ -70,6 +83,7 @@ class SettingsRepository(context: Context) {
         val LATITUDE = doublePreferencesKey("latitude")
         val LONGITUDE = doublePreferencesKey("longitude")
         val LOCATION_UPDATED_AT = longPreferencesKey("locationUpdatedAt")
+        val LOCATION_ZONE = stringPreferencesKey("locationZone")
         val APP_DESIGN = stringPreferencesKey("appDesign")
         val ASK_ON_ZONE_CHANGE = booleanPreferencesKey("askOnZoneChange")
         val ONBOARDING_DONE = booleanPreferencesKey("onboardingDone")

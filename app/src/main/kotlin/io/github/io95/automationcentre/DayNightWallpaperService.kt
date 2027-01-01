@@ -1,11 +1,16 @@
 package io.github.io95.automationcentre
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
 import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import java.time.Duration
@@ -42,10 +47,17 @@ class DayNightWallpaperService : WallpaperService() {
         private var location: AppLocation? = null
         private var nextSwitch: Job? = null
 
+        /** The wait for the next switch is a duration, which is wrong once the clock was changed. */
+        private val clockChanges = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) = draw()
+        }
+
         @OptIn(ExperimentalCoroutinesApi::class)
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder)
             val app = application as AutomationCentreApp
+            val changes = IntentFilter(Intent.ACTION_TIME_CHANGED).apply { addAction(Intent.ACTION_TIMEZONE_CHANGED) }
+            ContextCompat.registerReceiver(app, clockChanges, changes, ContextCompat.RECEIVER_NOT_EXPORTED)
             // Only the paths, so that a new title does not load the images again
             val paths = app.pairManager.activePair
                 .map { pair -> pair?.let { it.lightImagePath to it.darkImagePath } }
@@ -78,7 +90,10 @@ class DayNightWallpaperService : WallpaperService() {
             images = null
         }
 
-        override fun onDestroy() = scope.cancel()
+        override fun onDestroy() {
+            application.unregisterReceiver(clockChanges)
+            scope.cancel()
+        }
 
         private fun draw() {
             val images = images ?: return

@@ -1,5 +1,6 @@
 package io.github.io95.automationcentre
 
+import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Looper
@@ -57,6 +58,10 @@ class DayNightWallpaperTest {
         shown.clear()
         engine.onVisibilityChanged(true)
         assertEquals(listOf(Color.GREEN), shown.map(::nearest))
+
+        // A new clock time moves the next switch
+        app.sendBroadcast(Intent(Intent.ACTION_TIME_CHANGED))
+        waitUntil { shown.size == 2 }
 
         // Without an active pair the built-in images appear
         val before = shown.last()
