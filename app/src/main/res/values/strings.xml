@@ -91,7 +91,7 @@
     <string name="version">Version %1$s</string>
     <string name="about_text">Wechselt dein Hintergrundbild bei Sonnenaufgang und Sonnenuntergang.</string>
     <string name="privacy">Datenschutz</string>
-    <string name="privacy_text">Die App hat keinen Zugriff auf das Internet und sendet nichts. Deine Bildpaare und dein ungefährer Standort liegen auf deinem Gerät. Ist die Android-Sicherung eingeschaltet, kann Android diese Daten in deinem Google-Konto sichern.</string>
+    <string name="privacy_text">Die App hat keinen Zugriff auf das Internet und sendet nichts. Deine Bildpaare und dein ungefährer Standort liegen auf deinem Gerät. Beim Deinstallieren werden sie gelöscht.</string>
     <string name="licenses">Lizenzen</string>
     <string name="license_app">© 2026 Ibrahim Özel, MIT-Lizenz</string>
     <string name="license_geonames">Städtenamen und Koordinaten: GeoNames, CC BY 4.0, gefiltert und gekürzt</string>
