@@ -4,7 +4,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-class WallpaperPairManager(private val repository: WallpaperRepository, private val images: ImageStorage) {
+class WallpaperPairManager(
+    private val repository: WallpaperRepository,
+    private val images: ImageStorage,
+    private val onLastDeleted: () -> Unit = {},
+) {
     val pairs: Flow<List<WallpaperPair>> = repository.pairs()
     val activePair: Flow<WallpaperPair?> = repository.activePair()
 
@@ -47,6 +51,7 @@ class WallpaperPairManager(private val repository: WallpaperRepository, private 
     suspend fun delete(pair: WallpaperPair) {
         repository.delete(pair.id)
         images.delete(pair.lightImagePath, pair.darkImagePath)
+        if (pairs.first().isEmpty()) onLastDeleted()
     }
 
     /** Deactivates all other pairs. */

@@ -155,6 +155,22 @@ class LandingScreenTest {
         rule.onNodeWithText("Nicht als Hintergrund festgelegt").assertDoesNotExist()
     }
 
+    @Test
+    fun deletingTheLastPairRemovesTheLiveWallpaper() {
+        createPairs()
+        setLiveWallpaper(app)
+        val manager = WallpaperManager.getInstance(app)
+
+        rule.onNodeWithContentDescription("Bergsee löschen").performClick()
+        rule.onNodeWithText("Löschen").performClick()
+        rule.waitUntil(5_000) { rule.waitForIdle(); pairs().size == 1 }
+        assertEquals(app.packageName, manager.wallpaperInfo?.packageName)
+
+        rule.onNodeWithContentDescription("Wüste löschen").performClick()
+        rule.onNodeWithText("Löschen").performClick()
+        rule.waitUntil(5_000) { rule.waitForIdle(); manager.wallpaperInfo == null }
+    }
+
     /** Returns the images of the first pair. */
     private fun createPairs(): List<File> {
         val images = List(2) { File.createTempFile("image", null).apply { writeText("image") } }
