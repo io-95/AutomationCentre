@@ -35,12 +35,11 @@ fun WallpaperHint() {
 
 enum class WallpaperStatus { BOTH, HOME, LOCK, NOT_SET }
 
-/** Null until the first look. */
 @Composable
-fun rememberWallpaperStatus(): WallpaperStatus? {
+fun rememberWallpaperStatus(): WallpaperStatus {
     val context = LocalContext.current
-    var status by remember { mutableStateOf<WallpaperStatus?>(null) }
-    // The wallpaper changes outside of the app, so look again on every return
+    var status by remember { mutableStateOf(readWallpaperStatus(context)) }
+    // The wallpaper changes outside of the app, so look again on every return. Comes only after the screen transition.
     LifecycleResumeEffect(context) {
         status = readWallpaperStatus(context)
         onPauseOrDispose {}

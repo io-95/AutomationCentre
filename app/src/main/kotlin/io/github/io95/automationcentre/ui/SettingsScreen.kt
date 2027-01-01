@@ -66,7 +66,7 @@ fun SettingsScreen(
             SettingsRow(
                 icon = R.drawable.ic_phone,
                 title = stringResource(R.string.live_wallpaper),
-                text = rememberWallpaperStatus()?.let { stringResource(it.label) }.orEmpty(),
+                text = stringResource(rememberWallpaperStatus().label),
                 onClick = { openWallpaperPreview(context) },
             )
             SettingsDivider()
@@ -85,13 +85,15 @@ fun SettingsScreen(
 private fun ZoneChangeSetting(viewModel: SettingsViewModel) {
     val ask by viewModel.askOnZoneChange.collectAsStateWithLifecycle(initialValue = null)
     val checked = ask ?: return
-    ListItem(
-        modifier = Modifier.toggleable(checked, role = Role.Switch, onValueChange = viewModel::setAskOnZoneChange),
-        supportingContent = { Text(stringResource(R.string.ask_on_zone_change_text)) },
-        leadingContent = { Icon(painterResource(R.drawable.ic_globe), contentDescription = null) },
-        trailingContent = { Switch(checked, onCheckedChange = null) },
-    ) {
-        Text(stringResource(R.string.ask_on_zone_change))
+    SwitchColorsAtOnce {
+        ListItem(
+            modifier = Modifier.toggleable(checked, role = Role.Switch, onValueChange = viewModel::setAskOnZoneChange),
+            supportingContent = { Text(stringResource(R.string.ask_on_zone_change_text)) },
+            leadingContent = { Icon(painterResource(R.drawable.ic_globe), contentDescription = null) },
+            trailingContent = { Switch(checked, onCheckedChange = null) },
+        ) {
+            Text(stringResource(R.string.ask_on_zone_change))
+        }
     }
 }
 
@@ -167,14 +169,16 @@ fun SettingsHeading(text: String) {
 /** A row that leads somewhere. */
 @Composable
 fun SettingsRow(@DrawableRes icon: Int, title: String, text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    ListItem(
-        onClick = onClick,
-        enabled = enabled,
-        supportingContent = { Text(text) },
-        leadingContent = { Icon(painterResource(icon), contentDescription = null) },
-        trailingContent = { Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(20.dp)) },
-    ) {
-        Text(title)
+    SwitchColorsAtOnce {
+        ListItem(
+            onClick = onClick,
+            enabled = enabled,
+            supportingContent = { Text(text) },
+            leadingContent = { Icon(painterResource(icon), contentDescription = null) },
+            trailingContent = { Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(20.dp)) },
+        ) {
+            Text(title)
+        }
     }
 }
 

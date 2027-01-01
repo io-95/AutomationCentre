@@ -1,6 +1,8 @@
 package io.github.io95.automationcentre.ui
 
 import android.app.WallpaperManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.core.graphics.createBitmap
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import io.github.io95.automationcentre.AppDesign
@@ -30,8 +33,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w390dp-h844dp-xhdpi")
 class SettingsScreenTest {
     @get:Rule
@@ -66,6 +71,32 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun designChangesEverywhereInTheSameFrame() {
+        rule.mainClock.autoAdvance = false
+        runBlocking { app.settings.setAppDesign(AppDesign.DARK) }
+        rule.waitUntil(5_000) {
+            rule.mainClock.advanceTimeByFrame()
+            !hasDarkIconsInStatusBar()
+        }
+        val first = screenshot()
+        rule.mainClock.advanceTimeBy(2_000)
+        assertTrue("Some colors change later than others", first.sameAs(screenshot()))
+    }
+
+    @Test
+    fun wallpaperStatusIsThereFromTheFirstFrame() {
+        rule.onNodeWithContentDescription("Zurück").performClick()
+        waitFor("Meine Bildpaare")
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithContentDescription("Einstellungen").performClick()
+        rule.waitUntil(5_000) {
+            rule.mainClock.advanceTimeByFrame()
+            rule.onAllNodes(hasText("Live-Hintergrund")).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Nicht festgelegt").assertExists()
+    }
+
+    @Test
     fun questionAfterZoneChangeCanBeSwitchedOff() {
         val switch = rule.onNode(isToggleable() and hasText("Bei Zeitzonenwechsel fragen"))
         switch.assertIsOn().performClick()
@@ -94,6 +125,11 @@ class SettingsScreenTest {
         rule.onNodeWithText("GeoNames, CC BY 4.0", substring = true).assertExists()
         rule.onNodeWithText("CC BY 4.0 lesen").performScrollTo().performClick()
         assertEquals("creativecommons.org", shadowOf(app).nextStartedActivity.data?.host)
+    }
+
+    private fun screenshot(): Bitmap {
+        val view = rule.activity.window.decorView
+        return createBitmap(view.width, view.height).also { view.draw(Canvas(it)) }
     }
 
     private fun inDialog(text: String) = rule.onNode(hasText(text) and hasAnyAncestor(isDialog()))

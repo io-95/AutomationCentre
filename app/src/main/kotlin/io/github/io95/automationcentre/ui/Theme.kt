@@ -8,6 +8,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.io95.automationcentre.AppDesign
@@ -94,3 +95,7 @@ fun AppTheme(design: AppDesign = AppDesign.SYSTEM, content: @Composable () -> Un
         content = content,
     )
 }
+
+/** App bar and list items fade to new colors on their own, which looks patchy next to the rest when the design changes. */
+@Composable
+fun SwitchColorsAtOnce(content: @Composable () -> Unit) = key(MaterialTheme.colorScheme) { content() }
