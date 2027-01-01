@@ -40,6 +40,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -65,7 +70,22 @@ private const val MAX_DESCRIPTION = 120
 
 @Composable
 fun CreatePairScreen(onClose: () -> Unit, viewModel: CreatePairViewModel = viewModel()) {
-    LaunchedEffect(viewModel.saved) { if (viewModel.saved) onClose() }
+    if (viewModel.saved) {
+        val context = LocalContext.current
+        var answered by rememberSaveable { mutableStateOf(false) }
+        if (viewModel.isNew && !answered && rememberWallpaperStatus() == WallpaperStatus.NOT_SET) {
+            UseAsWallpaperDialog(
+                onLater = { answered = true },
+                onPreview = {
+                    answered = true
+                    viewModel.activate()
+                    openWallpaperPreview(context)
+                },
+            )
+        } else {
+            LaunchedEffect(Unit) { onClose() }
+        }
+    }
 
     AppScaffold(
         title = stringResource(if (viewModel.isNew) R.string.create_title else R.string.edit_title),
@@ -96,6 +116,18 @@ fun CreatePairScreen(onClose: () -> Unit, viewModel: CreatePairViewModel = viewM
             Actions(canSave = viewModel.canSave, onCancel = onClose, onSave = viewModel::save)
         }
     }
+}
+
+@Composable
+private fun UseAsWallpaperDialog(onLater: () -> Unit, onPreview: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onLater,
+        icon = { Icon(painterResource(R.drawable.ic_image), contentDescription = null) },
+        title = { Text(stringResource(R.string.use_as_wallpaper_title)) },
+        text = { Text(stringResource(R.string.use_as_wallpaper_text)) },
+        confirmButton = { TextButton(onPreview) { Text(stringResource(R.string.open_wallpaper_preview)) } },
+        dismissButton = { TextButton(onLater) { Text(stringResource(R.string.use_as_wallpaper_later)) } },
+    )
 }
 
 @Composable
