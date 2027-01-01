@@ -52,12 +52,13 @@ class DetailScreenTest {
         light = testImage(Color.BLUE)
         dark = testImage(Color.BLUE)
         runBlocking {
+            app.settings.setOnboardingDone()
             app.pairManager.create("Wüste", "", testImage(Color.BLUE).path, testImage(Color.BLUE).path)
             app.pairManager.activate(app.pairManager.create("Bergsee", "Ruhiger See", light.path, dark.path))
         }
         rule.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides FakeActivityResults { Uri.fromFile(testImage(Color.BLUE)) }) {
-                AppTheme { AppNavigation() }
+                AppTheme { AppNavigation(app.settings) }
             }
         }
         waitFor(hasText("Bergsee"))

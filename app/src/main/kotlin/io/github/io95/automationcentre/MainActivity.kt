@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(dark) { styleSystemBars(dark) }
             AppTheme(known) {
                 // The window behind follows the system, not the chosen design
-                Surface(Modifier.fillMaxSize()) { AppNavigation() }
+                Surface(Modifier.fillMaxSize()) { AppNavigation(settings) }
             }
         }
     }

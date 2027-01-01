@@ -39,7 +39,10 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w390dp-h844dp-xhdpi")
 class SettingsScreenTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val onboardingDone = OnboardingDone()
+
+    @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
 
     private val app get() = rule.activity.application as AutomationCentreApp
