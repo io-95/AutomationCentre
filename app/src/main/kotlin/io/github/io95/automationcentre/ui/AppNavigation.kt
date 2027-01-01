@@ -15,6 +15,7 @@ private object Route {
     const val CREATE = "create"
     const val EDIT = "edit"
     const val SETTINGS = "settings"
+    const val ABOUT = "about"
 }
 
 private val pairId = navArgument(PAIR_ID) { type = NavType.LongType }
@@ -46,6 +47,7 @@ fun AppNavigation() {
         }
         composable("${Route.EDIT}/{$PAIR_ID}", listOf(pairId)) { CreatePairScreen(onClose = back) }
         composable(Route.CREATE) { CreatePairScreen(onClose = back) }
-        composable(Route.SETTINGS) { SettingsScreen(onBack = back) }
+        composable(Route.SETTINGS) { SettingsScreen(onBack = back, onOpenAbout = { open(Route.ABOUT) }) }
+        composable(Route.ABOUT) { AboutScreen(onBack = back) }
     }
 }

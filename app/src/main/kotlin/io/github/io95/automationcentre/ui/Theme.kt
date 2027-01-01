@@ -8,8 +8,10 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import io.github.io95.automationcentre.AppDesign
 
 /** The eight colour roles of the styleguide in the wiki. */
 private class Palette(
@@ -79,10 +81,21 @@ private fun Palette.applyTo(base: ColorScheme) = base.copy(
 private val AppShapes = Shapes(medium = RoundedCornerShape(16.dp))
 
 @Composable
-fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun AppDesign.isDark(): Boolean = when (this) {
+    AppDesign.SYSTEM -> isSystemInDarkTheme()
+    AppDesign.LIGHT -> false
+    AppDesign.DARK -> true
+}
+
+@Composable
+fun AppTheme(design: AppDesign = AppDesign.SYSTEM, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = if (design.isDark()) DarkColors else LightColors,
         shapes = AppShapes,
         content = content,
     )
 }
+
+/** App bar and list items fade to new colors on their own, which looks patchy next to the rest when the design changes. */
+@Composable
+fun SwitchColorsAtOnce(content: @Composable () -> Unit) = key(MaterialTheme.colorScheme) { content() }
