@@ -19,6 +19,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.io95.automationcentre.DayNightWallpaperService
 import io.github.io95.automationcentre.R
+import io.github.io95.automationcentre.lockScreenNeedsImage
 import java.io.IOException
 
 /** Only visible while Android shows another wallpaper. */
@@ -80,8 +81,11 @@ fun openWallpaperPreview(context: Context) {
 /** Brings back the default of Android, an app cannot read which wallpaper was there before. */
 fun removeLiveWallpaper(context: Context) {
     val manager = WallpaperManager.getInstance(context)
+    val status = readWallpaperStatus(context)
     try {
-        when (readWallpaperStatus(context)) {
+        // The app has put its own image on the lock screen there
+        if (status == WallpaperStatus.HOME && lockScreenNeedsImage()) return manager.clear()
+        when (status) {
             WallpaperStatus.BOTH -> manager.clear()
             // Before Android 15 clear() would also remove the user's own image from the lock screen
             WallpaperStatus.HOME -> manager.setBitmap(

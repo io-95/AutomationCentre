@@ -1,5 +1,6 @@
 package io.github.io95.automationcentre
 
+import android.app.WallpaperManager
 import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
@@ -7,6 +8,7 @@ import android.os.Looper
 import android.view.SurfaceHolder
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.get
+import io.github.io95.automationcentre.ui.setLiveWallpaper
 import java.lang.reflect.Proxy
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -18,6 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowBuild
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -76,6 +79,41 @@ class DayNightWallpaperTest {
     }
 
     @Test
+    fun lockScreenGetsTheImageOnlyWhereItShowsNoLiveWallpaper() {
+        val manager = WallpaperManager.getInstance(app)
+        fun lockScreen() = shadowOf(manager).getBitmap(WallpaperManager.FLAG_LOCK)?.let { nearest(it[54, 120]) }
+        setLiveWallpaper(app)
+        runBlocking { app.pairManager.activate(createPair(Color.RED, Color.BLUE)) }
+        setSun(hoursFromNoon = 12)
+        fun startEngine() = Robolectric.buildService(DayNightWallpaperService::class.java).create().get().onCreateEngine().apply {
+            onCreate(holder)
+            onSurfaceChanged(holder, 0, screen.width, screen.height)
+        }
+
+        ShadowBuild.setManufacturer("Google")
+        val unaffected = startEngine()
+        waitForColor(Color.BLUE)
+        repeat(20) { idle() }
+        assertEquals(null, lockScreen())
+        unaffected.onDestroy()
+
+        ShadowBuild.setManufacturer("HUAWEI")
+        val affected = startEngine()
+        waitUntil { lockScreen() == Color.BLUE }
+        // Unlike a device, Robolectric forgets the live wallpaper when the lock screen gets an image
+        setLiveWallpaper(app)
+        setSun(hoursFromNoon = 0)
+        waitUntil { lockScreen() == Color.RED }
+
+        // Nothing is written again while the image stays the same
+        manager.setBitmap(createBitmap(108, 240).apply { eraseColor(Color.GREEN) }, null, false, WallpaperManager.FLAG_LOCK)
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_ON))
+        repeat(20) { idle() }
+        assertEquals(Color.GREEN, lockScreen())
+        affected.onDestroy()
+    }
+
+    @Test
     fun imageFillsPortraitAndLandscape() {
         for ((width, height) in listOf(1080 to 2400, 2400 to 1080)) {
             val bitmap = app.getDrawable(R.drawable.default_wallpaper_dark)!!.toCroppedBitmap(width, height)
@@ -103,9 +141,13 @@ class DayNightWallpaperTest {
         val end = System.nanoTime() + 10_000_000_000
         while (!condition()) {
             check(System.nanoTime() < end) { "Not reached, shown: ${shown.map(Integer::toHexString)}" }
-            shadowOf(Looper.getMainLooper()).idle()
-            Thread.sleep(10)
+            idle()
         }
+    }
+
+    private fun idle() {
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(10)
     }
 
     /** JPEG shifts colors slightly. */
