@@ -62,7 +62,6 @@
     <string name="open_wallpaper_preview">Zur Vorschau</string>
     <string name="use_as_wallpaper_title">Als Hintergrund festlegen?</string>
     <string name="use_as_wallpaper_text">Das Paar ist gespeichert. Android zeigt dir gleich eine Vorschau. Tippe dort auf „Hintergrund festlegen“ und wähle „Start- und Sperrbildschirm“.</string>
-    <string name="use_as_wallpaper_later">Später</string>
     <string name="location">Standort</string>
     <string name="location_missing">Noch nicht festgelegt</string>
     <string name="location_locating">Wird ermittelt …</string>
@@ -77,6 +76,12 @@
     <string name="country_near_city">%1$s, bei %2$s</string>
     <string name="ask_on_zone_change">Bei Zeitzonenwechsel fragen</string>
     <string name="ask_on_zone_change_text">Hinweis, den Standort zu aktualisieren</string>
+    <string name="zone_changed_title">Neue Zeitzone erkannt</string>
+    <string name="zone_changed_text">Du bist jetzt in einer anderen Zeitzone. Soll der Standort aktualisiert werden, damit die Zeiten für Sonnenaufgang und Sonnenuntergang stimmen?</string>
+    <string name="update">Aktualisieren</string>
+    <string name="zone_channel">Zeitzonenwechsel</string>
+    <string name="zone_notification_title">Standort aktualisieren?</string>
+    <string name="zone_notification_text">Du bist jetzt in einer anderen Zeitzone. Tippe hier, damit die Sonnenzeiten stimmen.</string>
     <string name="appearance">Darstellung</string>
     <string name="app_design">App-Design</string>
     <string name="app_design_text">Gilt nur für diese App, nicht für dein Hintergrundbild.</string>
