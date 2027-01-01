@@ -105,4 +105,20 @@
     <string name="open_natural_earth">Natural Earth öffnen</string>
     <string name="open_apache">Apache License 2.0 lesen</string>
     <string name="apply">Übernehmen</string>
+    <string name="skip">Überspringen</string>
+    <string name="onboarding_step">Schritt %1$s von %2$s</string>
+    <string name="onboarding_welcome_title">Dein Hintergrund folgt der Sonne</string>
+    <string name="onboarding_welcome_text">Lege Bildpaare aus einem hellen und einem dunklen Bild an. Bei Sonnenaufgang zeigt dein Handy das helle Bild, bei Sonnenuntergang das dunkle.</string>
+    <string name="onboarding_start">Los geht’s</string>
+    <string name="example_light">Beispiel hell</string>
+    <string name="example_dark">Beispiel dunkel</string>
+    <string name="onboarding_location_title">Wo bist du?</string>
+    <string name="onboarding_location_text">Für die Zeiten von Sonnenaufgang und Sonnenuntergang braucht die App deinen ungefähren Standort. Er wird einmal abgefragt, und die App sendet ihn nirgendwohin.</string>
+    <string name="onboarding_allow_location">Ungefähren Standort erlauben</string>
+    <string name="onboarding_wallpaper_title">Einmal als Hintergrund festlegen</string>
+    <string name="onboarding_wallpaper_text">Android zeigt dir gleich eine Vorschau. Tippe dort auf „Hintergrund festlegen“ und wähle „Start- und Sperrbildschirm“. Danach wechselt die App die Bilder von selbst.</string>
+    <string name="set_wallpaper">Hintergrund festlegen</string>
+    <string name="onboarding_done_title">Alles bereit</string>
+    <string name="onboarding_done_text">Jetzt fehlt nur noch dein erstes Bildpaar. Du kannst eigene Fotos aus der Galerie nehmen.</string>
+    <string name="later">Später</string>
 </resources>

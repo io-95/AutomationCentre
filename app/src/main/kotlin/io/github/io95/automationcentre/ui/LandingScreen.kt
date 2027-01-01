@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -165,21 +166,26 @@ private fun PairCard(
 }
 
 @Composable
+fun SunAndMoon(circle: Dp, sun: Dp, moon: Dp) {
+    Row(
+        modifier = Modifier.size(circle).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val colors = MaterialTheme.colorScheme
+        Icon(painterResource(R.drawable.ic_sun), null, Modifier.size(sun), tint = colors.primary)
+        Icon(painterResource(R.drawable.ic_moon), null, Modifier.size(moon), tint = colors.onSurfaceVariant)
+    }
+}
+
+@Composable
 private fun EmptyState(onCreatePair: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxWidth().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(
-            modifier = Modifier.size(120.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
-            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val colors = MaterialTheme.colorScheme
-            Icon(painterResource(R.drawable.ic_sun), null, Modifier.size(40.dp), tint = colors.primary)
-            Icon(painterResource(R.drawable.ic_moon), null, Modifier.size(34.dp), tint = colors.onSurfaceVariant)
-        }
+        SunAndMoon(circle = 120.dp, sun = 40.dp, moon = 34.dp)
         Text(
             stringResource(R.string.empty_title),
             modifier = Modifier.padding(top = 8.dp),

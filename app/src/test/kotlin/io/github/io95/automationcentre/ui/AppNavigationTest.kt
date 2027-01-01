@@ -22,7 +22,10 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class AppNavigationTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val onboardingDone = OnboardingDone()
+
+    @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
 
     /** The first screen appears once the chosen design is read. */

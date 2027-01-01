@@ -58,6 +58,13 @@ class SettingsRepository(context: Context) {
         store.edit { it[ASK_ON_ZONE_CHANGE] = ask }
     }
 
+    /** The introduction only appears until the user has gone through it once. */
+    val onboardingDone: Flow<Boolean> = store.data.map { it[ONBOARDING_DONE] ?: false }
+
+    suspend fun setOnboardingDone() {
+        store.edit { it[ONBOARDING_DONE] = true }
+    }
+
     private companion object {
         val LOCATION_NAME = stringPreferencesKey("locationName")
         val LATITUDE = doublePreferencesKey("latitude")
@@ -65,5 +72,6 @@ class SettingsRepository(context: Context) {
         val LOCATION_UPDATED_AT = longPreferencesKey("locationUpdatedAt")
         val APP_DESIGN = stringPreferencesKey("appDesign")
         val ASK_ON_ZONE_CHANGE = booleanPreferencesKey("askOnZoneChange")
+        val ONBOARDING_DONE = booleanPreferencesKey("onboardingDone")
     }
 }
