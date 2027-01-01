@@ -60,6 +60,9 @@
     <string name="wallpaper_not_set_title">Nicht als Hintergrund festgelegt</string>
     <string name="wallpaper_not_set_text">Android zeigt gerade einen anderen Hintergrund. Tippe in der Vorschau auf „Hintergrund festlegen“ und wähle „Start- und Sperrbildschirm“.</string>
     <string name="open_wallpaper_preview">Zur Vorschau</string>
+    <string name="use_as_wallpaper_title">Als Hintergrund festlegen?</string>
+    <string name="use_as_wallpaper_text">Das Paar ist gespeichert. Android zeigt dir gleich eine Vorschau. Tippe dort auf „Hintergrund festlegen“ und wähle „Start- und Sperrbildschirm“.</string>
+    <string name="use_as_wallpaper_later">Später</string>
     <string name="location">Standort</string>
     <string name="location_missing">Noch nicht festgelegt</string>
     <string name="location_locating">Wird ermittelt …</string>

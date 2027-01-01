@@ -1,5 +1,6 @@
 package io.github.io95.automationcentre.ui
 
+import android.app.WallpaperManager
 import android.graphics.Color
 import android.net.Uri
 import androidx.activity.ComponentActivity
@@ -29,6 +30,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -67,16 +69,46 @@ class CreatePairScreenTest {
         assertFalse(closed)
 
         save().assertIsEnabled().performScrollTo().performClick()
-        rule.waitUntil(5_000) {
-            rule.waitForIdle()
-            closed
-        }
+        waitUntil { exists("Als Hintergrund festlegen?") }
+        save().assertIsNotEnabled()
+        rule.onNodeWithText("Später").performClick()
+        waitUntil { closed }
 
         val pair = runBlocking { app.pairManager.pairs.first() }.single()
+        assertFalse(pair.active)
         assertEquals("Bergsee", pair.title)
         assertEquals("", pair.description)
         closeScreen()
         assertEquals(setOf(File(pair.lightImagePath), File(pair.darkImagePath)), storedFiles())
+    }
+
+    @Test
+    fun newPairCanBecomeTheWallpaperRightAway() {
+        savePair()
+        waitUntil { exists("Als Hintergrund festlegen?") }
+        rule.onNodeWithText("Zur Vorschau").performClick()
+        waitUntil { closed && runBlocking { app.pairManager.activePair.first() } != null }
+        assertEquals(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER, shadowOf(app).nextStartedActivity.action)
+    }
+
+    @Test
+    fun nothingIsAskedIfTheAppIsTheWallpaperAlready() {
+        setLiveWallpaper(app)
+        savePair()
+        waitUntil { closed }
+        rule.onNodeWithText("Als Hintergrund festlegen?").assertDoesNotExist()
+    }
+
+    private fun savePair() {
+        choose("Helles Bild")
+        choose("Dunkles Bild")
+        rule.onNodeWithText("Titel").performTextInput("Bergsee")
+        save().performScrollTo().performClick()
+    }
+
+    private fun waitUntil(condition: () -> Boolean) = rule.waitUntil(5_000) {
+        rule.waitForIdle()
+        condition()
     }
 
     @Test

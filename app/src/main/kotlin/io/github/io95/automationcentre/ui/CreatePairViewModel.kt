@@ -48,10 +48,12 @@ class CreatePairViewModel(app: Application, private val savedState: SavedStateHa
         private set
 
     private var saving by mutableStateOf(false)
-    var saved by mutableStateOf(false)
-        private set
 
-    val canSave get() = !saving && light.isReady && dark.isReady && title.text.isNotBlank()
+    /** Id of the pair once it is stored. Saved, otherwise the images of the pair would count as copies without one. */
+    private var savedId by savedState.saveable("savedId") { mutableStateOf<Long?>(null) }
+    val saved get() = savedId != null
+
+    val canSave get() = !saving && !saved && light.isReady && dark.isReady && title.text.isNotBlank()
 
     init {
         if (!ready) viewModelScope.launch {
@@ -71,18 +73,23 @@ class CreatePairViewModel(app: Application, private val savedState: SavedStateHa
         viewModelScope.launch(NonCancellable) {
             val title = title.text.trim().toString()
             val description = description.text.trim().toString()
-            if (id == null) {
+            savedId = if (id == null) {
                 pairManager.create(title, description, light.path!!, dark.path!!)
             } else {
                 pairManager.update(id, title, description, light.path!!, dark.path!!)
+                id
             }
-            saved = true
         }
+    }
+
+    fun activate() {
+        val id = savedId ?: return
+        viewModelScope.launch(NonCancellable) { pairManager.activate(id) }
     }
 
     /** Copies that belong to no pair are deleted when the screen closes. */
     override fun onCleared() {
-        if (!saving) deleteCopies(light.path, dark.path)
+        if (!saving && !saved) deleteCopies(light.path, dark.path)
     }
 
     // Own scope, because viewModelScope is already cancelled when the screen closes
