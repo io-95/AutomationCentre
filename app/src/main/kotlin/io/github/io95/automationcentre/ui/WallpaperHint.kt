@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,9 +15,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.io95.automationcentre.DayNightWallpaperService
 import io.github.io95.automationcentre.R
+import java.io.IOException
 
 /** Only visible while Android shows another wallpaper. */
 @Composable
@@ -72,4 +75,25 @@ fun openWallpaperPreview(context: Context) {
             ComponentName(context, DayNightWallpaperService::class.java),
         ),
     )
+}
+
+/** Brings back the default of Android, an app cannot read which wallpaper was there before. */
+fun removeLiveWallpaper(context: Context) {
+    val manager = WallpaperManager.getInstance(context)
+    try {
+        when (readWallpaperStatus(context)) {
+            WallpaperStatus.BOTH -> manager.clear()
+            // Before Android 15 clear() would also remove the user's own image from the lock screen
+            WallpaperStatus.HOME -> manager.setBitmap(
+                manager.getBuiltInDrawable(WallpaperManager.FLAG_SYSTEM)?.toBitmap() ?: return,
+                null,
+                false,
+                WallpaperManager.FLAG_SYSTEM,
+            )
+            WallpaperStatus.LOCK -> manager.clear(WallpaperManager.FLAG_LOCK)
+            WallpaperStatus.NOT_SET -> Unit
+        }
+    } catch (e: IOException) {
+        Log.w("WallpaperHint", "The live wallpaper stays", e)
+    }
 }

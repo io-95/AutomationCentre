@@ -1,6 +1,7 @@
 package io.github.io95.automationcentre.ui
 
 import android.app.WallpaperManager
+import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.test.assertIsOff
@@ -124,6 +125,8 @@ class SettingsScreenTest {
     fun aboutNamesVersionPrivacyAndCredits() {
         rule.onNodeWithText("Über die App").performScrollTo().performClick()
         waitFor("Datenschutz")
+        rule.onNodeWithText("Beim Deinstallieren werden sie gelöscht.", substring = true).assertExists()
+        assertEquals("Would come back from the backup", 0, app.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
         rule.onNodeWithText("Version 0.1.0").assertExists()
         rule.onNodeWithText("GeoNames, CC BY 4.0", substring = true).assertExists()
         rule.onNodeWithText("CC BY 4.0 lesen").performScrollTo().performClick()
